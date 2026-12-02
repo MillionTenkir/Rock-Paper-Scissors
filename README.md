@@ -46,7 +46,7 @@ All training and validation data was captured directly via webcam across varied 
 
 To ensure the model learned general hand shapes rather than memorizing training backgrounds, **Data Augmentation** (random flips, rotations, and brightness jitter) and **Dropout** were applied during training.
 
-> *Replace the image below with your Matplotlib loss and accuracy plots from Day 5.*
+<!-- > *Replace the image below with your Matplotlib loss and accuracy plots from Day 5.* -->
 
 ![Training and Validation Learning Curves](assets/learning_curves.png)
 
