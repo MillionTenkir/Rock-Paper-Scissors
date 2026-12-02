@@ -6,7 +6,7 @@ An end-to-end Deep Learning computer vision project that classifies **Rock, Pape
 
 ## 🎥 Live Demo
 
-> *Replace the placeholder below with a screen recording GIF of your live webcam predicting gestures in real time (Day 6 Milestone).*
+<!-- > *Replace the placeholder below with a screen recording GIF of your live webcam predicting gestures in real time (Day 6 Milestone).* -->
 
 ![Live Gesture Classification Demo](assets/demo_live_inference.gif)
 
@@ -82,8 +82,8 @@ gesture-classifier/
 ### 1. Environment Setup
 ```bash
 # Clone the repository and enter the directory
-git clone https://github.com/MillionTenkir/gesture-classifier.git
-cd gesture-classifier
+git clone https://github.com/MillionTenkir/Rock-Paper-Scissors.git
+cd Rock-Paper-Scissors
 
 # Create and activate virtual environment
 python -m venv venv
