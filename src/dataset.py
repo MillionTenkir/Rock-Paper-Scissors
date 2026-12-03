@@ -21,3 +21,9 @@ def get_dataloaders(data_dir="data", batch_size=16, img_size=224):
         transforms.ToTensor(),
         transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD)
     ])
+
+    # label folders
+    train_dataset = datasets.ImageFolder(root=f"{data_dir}/train", transform=train_transforms)
+    val_dataset = datasets.ImageFolder(root=f"{data_dir}/val", transform=transforms)
+
+    
