@@ -5,7 +5,7 @@ import cv2
 DATA_DIR = "data"
 CLASSES = ["rock", "paper", "scissors"]
 
-SPLIT = "train"
+SPLIT = "val"
 
 for cls in CLASSES:
     os.makedirs(os.path.join(DATA_DIR, SPLIT, cls), exist_ok=True)
