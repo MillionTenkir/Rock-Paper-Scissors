@@ -7,6 +7,7 @@ IMAGENET_STD =[0.229, 0.224, 0.225]
 
 def get_dataloaders(data_dir="data", batch_size=16, img_size=224):
     train_transforms = transforms.Compose([
+        transforms.CenterCrop(400),
         transforms.Resize((img_size, img_size)),
         transforms.RandomHorizontalFlip(p=0.5),
         transforms.RandomRotation(degrees=15),
@@ -17,6 +18,7 @@ def get_dataloaders(data_dir="data", batch_size=16, img_size=224):
 
     # validation
     val_transforms = transforms.Compose([
+        transforms.CenterCrop(400),
         transforms.Resize((img_size, img_size)),
         transforms.ToTensor(),
         transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD)

@@ -11,6 +11,8 @@ def build_gesture_model(num_classes=3, freeze_backbone=True):
     if freeze_backbone:
         for param in model.parameters():
             param.requires_grad = False
+            for param in model.features[-3:].parameters():
+                param.requires_grad = True
     
     # Inspect and replace final classification head.False
     in_features = model.classifier[1].in_features

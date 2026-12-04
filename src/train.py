@@ -9,7 +9,7 @@ from model import build_gesture_model
 
 BATCH_SIZE = 16
 EPOCHS = 12
-LEARNING_RATE = 0.001
+LEARNING_RATE = 0.0003
 MODEL_SAVE_PATH = "models/gesture_mobilenetv2.pth"
 HISTORY_SAVE_PATH = "models/training_history.json"
 
