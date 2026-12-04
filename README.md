@@ -1,12 +1,10 @@
 # ✌️ Real-Time Webcam Gesture Classifier (Built From Scratch)
 
-An end-to-end Deep Learning computer vision project that classifies **Rock, Paper, and Scissors** hand gestures live from a webcam feed. Built from the ground up using custom-collected image data, Transfer Learning, and a custom PyTorch training loop—without relying on pre-packaged tutorial datasets.
+An end-to-end Deep Learning computer vision project that classifies **Paper, Rock, and Scissors** hand gestures live from a webcam feed. Built from the ground up using custom-collected image data, **MobileNetV2** Transfer Learning, and a custom PyTorch training loop—without relying on pre-packaged tutorial datasets.
 
 ---
 
 ## 🎥 Live Demo
-
-<!-- > *Replace the placeholder below with a screen recording GIF of your live webcam predicting gestures in real time (Day 6 Milestone).* -->
 
 ![Live Gesture Classification Demo](assets/demo_live_inference.gif)
 
@@ -16,63 +14,74 @@ An end-to-end Deep Learning computer vision project that classifies **Rock, Pape
 
 Instead of treating AI as a black box, this project breaks down every transformation from raw camera pixels to a final probability score:
 
-```
-[Webcam Frame] ──▶ [Preprocessing] ──▶ [Pre-trained Backbone] ──▶ [Custom Head] ──▶ [Softmax Decision]
- (BGR Image)        (224x224 RGB        (Frozen Conv Layers:       (Trainable Dense     (Rock: 94.2%,
-                     Normalized)         Edges & Hand Shapes)      + Dropout Layer)     Paper: 4.1%,
-                                                                                        Scissors: 1.7%)
+```text
+[Webcam Frame] ──▶ [Preprocessing] ──▶ [MobileNetV2 Backbone] ──▶ [Custom Classifier] ──▶ [Softmax Decision]
+ (BGR Image)       (CenterCrop 400     (Frozen Early Layers +     (1280 ──▶ 128 ──▶ 3       (Paper: 91.4%,
+                    224x224 RGB         Unfrozen Top 3 Blocks)     Linear + ReLU/Dropout)    Rock: 6.2%,
+                    ImageNet Norm)                                                           Scissors: 2.4%)
 ```
 
 ### Visual Breakdown of the Pipeline
-1. **Input Tensor (`[1, 3, 224, 224]`):** A single RGB camera frame resized and normalized into floating-point values between `0.0` and `1.0`.
-2. **Feature Extraction (Frozen Backbone):** Convolutional filters scan the image to detect low-level edges, skin contrast, and finger geometry.
-3. **Classification Head (Trainable):** A custom linear layer maps extracted features down to **3 raw logits** (one per gesture).
-4. **Softmax Output:** Converts raw logits into a probability distribution summing to `100%`, picking the highest-confidence class.
+1. **Input Tensor (`[1, 3, 224, 224]`):** A single webcam frame is center-cropped to `400×400` to focus on the hand, resized to `224×224`, converted from BGR to RGB, and standardized using ImageNet mean and standard deviation (`~[-2.12, 2.64]`).
+2. **Feature Extraction (Fine-Tuned MobileNetV2):** Early convolutional filters remain frozen to preserve foundational edge detectors, while the top 3 feature blocks (`model.features[-3:]`) are unfrozen to adapt to finger geometry.
+3. **Classification Head (Trainable):** A custom `nn.Sequential` head (`Dropout(0.3) -> Linear(1280, 128) -> ReLU -> Dropout(0.2) -> Linear(128, 3)`) maps extracted visual features to **3 raw logits** (`paper: 0`, `rock: 1`, `scissors: 2`).
+4. **Softmax Output:** Converts raw logits into a probability distribution summing to `100%`, displaying the top prediction and real-time FPS on screen.
 
 ---
 
 ## 📸 Dataset & Data Collection
 
-All training and validation data was captured directly via webcam across varied lighting conditions, hand angles, and screen positions to prevent the network from memorizing background shortcuts.
+All training (`360` images) and validation (`93` images) data was captured directly via webcam using `src/collect_data.py` across varied hand angles and positions.
 
-| Rock (`0`) | Paper (`1`) | Scissors (`2`) |
+| Paper (`0`) | Rock (`1`) | Scissors (`2`) |
 | :---: | :---: | :---: |
-| ![Rock Sample](assets/rock.jpg) | ![Paper Sample](assets/paper.jpg) | ![Scissors Sample](assets/scissors.jpg) |
-| *150 images (120 train / 30 val)* | *150 images (120 train / 30 val)* | *150 images (120 train / 30 val)* |
+| ![Paper Sample](assets/paper.jpg) | ![Rock Sample](assets/rock.jpg) | ![Scissors Sample](assets/scissors.jpg) |
+| *153 images (120 train / 33 val)* | *150 images (120 train / 30 val)* | *150 images (120 train / 30 val)* |
 
 ---
 
-## 📈 Training Performance & Learning Curves
+## 📈 Training Performance & Iterative Improvements
 
-To ensure the model learned general hand shapes rather than memorizing training backgrounds, **Data Augmentation** (random flips, rotations, and brightness jitter) and **Dropout** were applied during training.
+Training on raw full-frame webcam images initially yielded **59.1% validation accuracy** because extended fingers (`scissors`) occupied too few pixels in the `224×224` input and the fully frozen backbone struggled to separate two-finger shapes.
 
-<!-- > *Replace the image below with your Matplotlib loss and accuracy plots from Day 5.* -->
+Applying two targeted fixes—**`CenterCrop(400)`** to zoom in on the hand and **unfreezing `model.features[-3:]`** at a lower learning rate (`0.0003`)—boosted `scissors` recall 4× and pushed overall validation accuracy to **73.1%**.
 
-
-![Training and Validation Learning Curves](assets/Output.png)
+![Training and Validation Learning Curves](assets/learning_curves.png)
 
 ### Key Metrics
-* **Training Accuracy:** `~XX.X%`
-* **Validation Accuracy:** `~XX.X%`
-* **Inference Speed:** `~XX FPS` on CPU
+* **Training Accuracy:** `99.2%` (Peak `99.7%`)
+* **Best Validation Accuracy:** `73.1%` (up from `59.1%` baseline)
+* **Architecture:** MobileNetV2 (`2,388,227` total params | `~1.37M` fine-tuned params)
+* **Hyperparameters:** `12` Epochs, Batch Size `16`, Adam Optimizer (`lr=0.0003`), Cross-Entropy Loss
+
+### Validation Confusion Matrix (`93` Unseen Images)
+
+| Actual \ Predicted | Paper | Rock | Scissors |
+| :--- | :---: | :---: | :---: |
+| **Paper** | **19** | 4 | 10 |
+| **Rock** | 1 | **29** | 0 |
+| **Scissors** | 3 | 7 | **20** |
 
 ---
 
 ## 📂 Project Structure
 
 ```text
-gesture-classifier/
-├── assets/                  # GIFs, sample frames, and learning curve plots for README
+Rock-Paper-Scissors/
+├── assets/                  # Sample frames, demo GIF, and learning_curves.png
 ├── data/
-│   ├── train/               # 80% of captured frames (augmented during training)
-│   └── val/                 # 20% unseen frames for honest evaluation
-├── models/                  # Saved best model weights (.pth)
+│   ├── train/               # 360 captured frames (120/class, augmented during training)
+│   └── val/                 # 93 unseen frames (30–33/class) for honest evaluation
+├── models/
+│   ├── gesture_mobilenetv2.pth   # Saved best model weights
+│   └── training_history.json     # Per-epoch train/val loss and accuracy logs
 ├── src/
 │   ├── collect_data.py      # Interactive webcam frame capture tool (Keys 1, 2, 3)
-│   ├── dataset.py           # Tensor preprocessing, normalization & DataLoaders
-│   ├── model.py             # Transfer learning architecture & custom head
+│   ├── dataset.py           # CenterCrop, augmentation, ImageNet normalization & DataLoaders
+│   ├── model.py             # MobileNetV2 transfer learning & custom classifier head
 │   ├── train.py             # Custom forward/backward training & validation loop
-│   └── inference.py         # Real-time webcam prediction & confidence overlay
+│   ├── evaluate.py          # Generates learning curves plot & validation confusion matrix
+│   └── predict_live.py      # Real-time webcam inference with crop guide box & confidence UI
 └── README.md
 ```
 
@@ -86,12 +95,12 @@ gesture-classifier/
 git clone https://github.com/MillionTenkir/Rock-Paper-Scissors.git
 cd Rock-Paper-Scissors
 
-# Create and activate virtual environment
+# Create and activate virtual environment (or Conda environment)
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 
 # Install dependencies
-pip install torch torchvision opencv-python matplotlib numpy
+pip install torch torchvision opencv-python matplotlib pillow numpy
 ```
 
 ### 2. Capture Your Own Dataset
@@ -100,21 +109,23 @@ Run the data collection script and press `1` (Rock), `2` (Paper), or `3` (Scisso
 python src/collect_data.py
 ```
 
-### 3. Train the Model
-Train the custom classification head and generate learning curve plots:
+### 3. Train & Evaluate the Model
+Train the network and generate `assets/learning_curves.png` plus the validation confusion matrix:
 ```bash
 python src/train.py
+python src/evaluate.py
 ```
 
 ### 4. Launch Live Webcam Inference
+Hold your hand inside the center `400×400` guide box and press `q` to quit:
 ```bash
-python src/inference.py
+python src/predict_live.py
 ```
 
 ---
 
-## 🔍 Failure Analysis & Lessons Learned
+## 🔍 Failure Analysis & Engineering Lessons Learned
 
-Testing the model in real-world conditions revealed key insights into how convolutional neural networks behave:
-* **Background Bias:** Early versions failed when moving to a differently lit room until brightness jitter and varied backgrounds were added to the dataset.
-* **Forced Choice Problem:** Because Softmax forces probabilities to sum to `100%`, an empty frame initially triggered false predictions—solved by adding a dedicated `"none"` / background class.
+* **Resolution & Field-of-View Bottleneck:** Resizing an entire `640×480` webcam frame directly to `224×224` compressed finger details and allowed room background clutter to dominate features. Adding `CenterCrop(400)` doubled effective hand resolution and significantly improved gesture separation.
+* **Frozen Backbone vs. Partial Fine-Tuning:** Keeping 100% of MobileNetV2 frozen caused `scissors` recall to stall at `16.7%` (`5/30`). Unfreezing the last 3 convolutional blocks (`model.features[-3:]`) with a reduced learning rate (`0.0003`) allowed high-level filters to specialize on finger contours, raising `scissors` recall to `66.7%` (`20/30`).
+* **Session Domain Shift:** Collecting `train` and `val` splits in separate recording sessions introduced slight lighting and distance shifts, explaining the gap between `99.2%` training accuracy and `73.1%` validation accuracy. Mixing frames across sessions and adding a `"none"` background class are clear next steps for further robustness.
