@@ -48,7 +48,8 @@ To ensure the model learned general hand shapes rather than memorizing training 
 
 <!-- > *Replace the image below with your Matplotlib loss and accuracy plots from Day 5.* -->
 
-![Training and Validation Learning Curves](assets/learning_curves.png)
+
+![Training and Validation Learning Curves](assets/Output.png)
 
 ### Key Metrics
 * **Training Accuracy:** `~XX.X%`

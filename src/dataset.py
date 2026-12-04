@@ -24,7 +24,7 @@ def get_dataloaders(data_dir="data", batch_size=16, img_size=224):
 
     # label folders
     train_dataset = datasets.ImageFolder(root=f"{data_dir}/train", transform=train_transforms)
-    val_dataset = datasets.ImageFolder(root=f"{data_dir}/val", transform=transforms)
+    val_dataset = datasets.ImageFolder(root=f"{data_dir}/val", transform=val_transforms)
 
     # data loader group images into mini batches and shuffle training data every epoch
     train_loader = DataLoader(train_dataset, batch_size= batch_size, shuffle=True)
