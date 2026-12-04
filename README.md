@@ -6,6 +6,8 @@ An end-to-end Deep Learning computer vision project that classifies **Paper, Roc
 
 ## 🎥 Live Demo
 
+👉 **Try it live in your browser (ONNX Runtime Web):** [rock-paper-scissors-vert-phi-85.vercel.app](https://rock-paper-scissors-vert-phi-85.vercel.app/)
+
 ![Live Gesture Classification Demo](assets/demo_live_inference.gif)
 
 ---
