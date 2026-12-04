@@ -37,7 +37,7 @@ All training and validation data was captured directly via webcam across varied 
 
 | Rock (`0`) | Paper (`1`) | Scissors (`2`) |
 | :---: | :---: | :---: |
-| ![Rock Sample](assets/sample_rock.jpg) | ![Paper Sample](assets/sample_paper.jpg) | ![Scissors Sample](assets/sample_scissors.jpg) |
+| ![Rock Sample](assets/rock.jpg) | ![Paper Sample](assets/paper.jpg) | ![Scissors Sample](assets/scissors.jpg) |
 | *150 images (120 train / 30 val)* | *150 images (120 train / 30 val)* | *150 images (120 train / 30 val)* |
 
 ---
